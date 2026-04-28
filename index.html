@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AdmissionTrack — Student Referral Portal</title>
+  <meta name="description" content="Register with your CIC number, login, and track student referrals for admissions." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     VIEW: LOGIN / REGISTER
+═══════════════════════════════════════════════════════ -->
+<div id="view-login" class="view active">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="badge">🎓 Admissions Portal</div>
+        <h1>Student Referral<br>Tracker</h1>
+        <p>Register or login to refer new students</p>
+      </div>
+
+      <!-- Tab Row -->
+      <div class="tab-row" id="main-tab-row">
+        <button class="tab-btn active" id="tab-student" onclick="switchMainTab('student')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Student
+        </button>
+        <button class="tab-btn" id="tab-admin" onclick="switchMainTab('admin')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Admin
+        </button>
+      </div>
+
+      <!-- ── Student Panel ── -->
+      <div id="student-auth-panel">
+        <!-- Sub-tabs: Login / Register -->
+        <div class="sub-tab-row">
+          <button class="sub-tab active" id="subtab-login" onclick="switchSubTab('login')">Login</button>
+          <button class="sub-tab" id="subtab-register" onclick="switchSubTab('register')">Register</button>
+        </div>
+
+        <!-- Login Form -->
+        <div id="form-login">
+          <div class="field">
+            <label>CIC Number</label>
+            <input id="login-cic" type="text" placeholder="e.g. CIC-2024-001" onkeydown="if(event.key==='Enter') doLogin()" />
+          </div>
+          <div class="field">
+            <label>Full Name</label>
+            <input id="login-name" type="text" placeholder="Your registered name" onkeydown="if(event.key==='Enter') doLogin()" />
+          </div>
+          <button class="btn-primary" onclick="doLogin()">Login →</button>
+        </div>
+
+        <!-- Register Form -->
+        <div id="form-register" style="display:none">
+          <div class="field">
+            <label>CIC Number</label>
+            <input id="reg-cic" type="text" placeholder="e.g. CIC-2024-001" onkeydown="if(event.key==='Enter') doRegister()" />
+          </div>
+          <div class="field">
+            <label>Full Name</label>
+            <input id="reg-name" type="text" placeholder="Your full name" onkeydown="if(event.key==='Enter') doRegister()" />
+          </div>
+          <button class="btn-primary" onclick="doRegister()">Create Account →</button>
+        </div>
+      </div>
+
+      <!-- ── Admin Panel ── -->
+      <div id="admin-auth-panel" style="display:none">
+        <div class="field">
+          <label>Admin ID</label>
+          <input id="admin-id" type="text" placeholder="Admin ID" onkeydown="if(event.key==='Enter') doAdminLogin()" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input id="admin-pass" type="password" placeholder="Password" onkeydown="if(event.key==='Enter') doAdminLogin()" />
+        </div>
+        <button class="btn-primary" onclick="doAdminLogin()">Login →</button>
+      </div>
+
+      <div id="auth-error" class="error-msg" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     VIEW: STUDENT DASHBOARD
+═══════════════════════════════════════════════════════ -->
+<div id="view-student" class="view">
+  <header class="header">
+    <div class="header-brand">
+      <div class="dot"></div>
+      Referral Tracker
+    </div>
+    <div class="header-user">
+      <div class="user-chip">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span id="student-header-name">—</span>
+        ·
+        <span id="student-header-cic">—</span>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <div class="dash">
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="val" id="stat-my-refs">0</div>
+        <div class="lbl">You Referred</div>
+      </div>
+      <div class="stat-card">
+        <div class="val" id="stat-total-refs">0</div>
+        <div class="lbl">Total Referrals</div>
+      </div>
+      <div class="stat-card">
+        <div class="val" id="stat-active-refs">0</div>
+        <div class="lbl">Active Referrers</div>
+      </div>
+    </div>
+
+    <!-- Add Form -->
+    <p class="section-title">Add New Student</p>
+    <div class="add-card">
+      <h3>
+        <span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </span>
+        Refer a Prospective Student
+      </h3>
+      <div class="form-row">
+        <div class="field" style="margin:0">
+          <label>Student Name</label>
+          <input id="ref-name" type="text" placeholder="Full name" onkeydown="if(event.key==='Enter') doAddReferral()" />
+        </div>
+        <div class="field" style="margin:0">
+          <label>Contact Number</label>
+          <input id="ref-phone" type="text" placeholder="+91 XXXXXXXXXX" onkeydown="if(event.key==='Enter') doAddReferral()" />
+        </div>
+        <button class="add-btn" id="add-ref-btn" onclick="doAddReferral()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add
+        </button>
+      </div>
+      <div id="add-error" class="error-msg" style="display:none; margin-top:12px;"></div>
+      <div id="add-toast" class="success-toast" style="display:none"></div>
+    </div>
+
+    <!-- My Referrals -->
+    <p class="section-title">Your Referrals</p>
+    <div id="my-refs-list"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     VIEW: ADMIN DASHBOARD
+═══════════════════════════════════════════════════════ -->
+<div id="view-admin" class="view">
+  <header class="header">
+    <div class="header-brand">
+      <div class="dot"></div>
+      <span style="color:var(--gold)">⚡</span> Admin Panel
+    </div>
+    <div class="header-user">
+      <div class="user-chip" style="border-color:rgba(245,200,66,0.4); color:#f5c842; background:rgba(245,200,66,0.1)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Administrator
+      </div>
+      <button class="logout-btn" onclick="doLogout()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <div class="dash">
+    <!-- Admin Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="val" id="admin-stat-students">0</div>
+        <div class="lbl">Total Students</div>
+      </div>
+      <div class="stat-card">
+        <div class="val" id="admin-stat-refs">0</div>
+        <div class="lbl">Total Referrals</div>
+      </div>
+      <div class="stat-card">
+        <div class="val" id="admin-stat-active">0</div>
+        <div class="lbl">Active Referrers</div>
+      </div>
+      <div class="stat-card">
+        <div class="val" id="admin-stat-top">0</div>
+        <div class="lbl">Top Referrals</div>
+      </div>
+    </div>
+
+    <!-- Leaderboard -->
+    <p class="section-title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 21 12 17 16 21"/><line x1="12" y1="17" x2="12" y2="11"/><path d="M7 4H4v3a5 5 0 0 0 8 4 5 5 0 0 0 8-4V4h-3"/><rect x="7" y="2" width="10" height="5" rx="1"/></svg>
+      Referral Leaderboard
+    </p>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Student Name</th>
+            <th>CIC Number</th>
+            <th>Referrals</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboard-body"></tbody>
+      </table>
+    </div>
+
+    <!-- All Referrals -->
+    <div class="all-refs-section">
+      <p class="section-title">All Referred Students</p>
+      <input
+        class="admin-search"
+        id="admin-search"
+        type="text"
+        placeholder="Search by name, phone, or referrer…"
+        oninput="renderAdminRefs()"
+      />
+      <div id="all-refs-list"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
