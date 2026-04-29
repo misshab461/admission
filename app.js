@@ -192,11 +192,16 @@ function renderMyReferrals() {
         <div class="ref-avatar">${escHtml(r.name[0].toUpperCase())}</div>
         <div>
           <div class="ref-name">${escHtml(r.name)}</div>
-          <div class="ref-contact">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.7 11.5a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.58 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 5.91 5.91l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
-            </svg>
-            ${escHtml(r.phone)}
+          <div class="ref-contact" style="display:flex; gap:12px; align-items:center;">
+            <span style="display:flex; align-items:center; gap:4px;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.7 11.5a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.58 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 5.91 5.91l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+              ${escHtml(r.phone)}
+            </span>
+            ${r.program ? `<span style="color:var(--gold); font-size:11px; font-weight:600; padding:2px 6px; background:rgba(245,200,66,0.1); border-radius:4px;">
+              ${escHtml(r.program)} • ${escHtml(r.entry)}
+            </span>` : ''}
           </div>
         </div>
       </div>
@@ -208,6 +213,8 @@ function renderMyReferrals() {
 window.doAddReferral = async function () {
   const nameEl = document.getElementById("ref-name");
   const phoneEl = document.getElementById("ref-phone");
+  const programEl = document.getElementById("ref-program");
+  const entryEl = document.getElementById("ref-entry");
   const errEl = document.getElementById("add-error");
   const toastEl = document.getElementById("add-toast");
 
@@ -216,6 +223,8 @@ window.doAddReferral = async function () {
 
   const name = nameEl.value.trim();
   const phone = phoneEl.value.trim();
+  const program = programEl ? programEl.value : "Wafy";
+  const entry = entryEl ? entryEl.value : "Thamheediya";
 
   if (!name) { showAddError("Please enter the student's name."); return; }
   if (!phone) { showAddError("Please enter a contact number."); return; }
@@ -229,6 +238,8 @@ window.doAddReferral = async function () {
     id: refId,
     name,
     phone,
+    program,
+    entry,
     addedBy: currentUser.cic,
     addedByName: currentUser.name,
     date: new Date().toLocaleDateString("en-IN"),
@@ -346,11 +357,16 @@ window.renderAdminRefs = function () {
         </div>
         <div>
           <div style="font-weight:600; font-size:14px">${escHtml(r.name)}</div>
-          <div style="font-size:12px; color:var(--muted); display:flex; align-items:center; gap:4px; margin-top:2px">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.7 11.5a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.58 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 5.91 5.91l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
-            </svg>
-            ${escHtml(r.phone)}
+          <div style="font-size:12px; color:var(--muted); display:flex; align-items:center; gap:10px; margin-top:2px">
+            <span style="display:flex; align-items:center; gap:4px;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.7 11.5a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.58 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 5.91 5.91l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+              ${escHtml(r.phone)}
+            </span>
+            ${r.program ? `<span style="color:var(--gold); font-size:10px; font-weight:600; padding:2px 6px; background:rgba(245,200,66,0.1); border-radius:4px;">
+              ${escHtml(r.program)} • ${escHtml(r.entry)}
+            </span>` : ''}
           </div>
         </div>
       </div>
